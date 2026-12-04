@@ -21,6 +21,7 @@ class ManageOperation(Operation):
         'create-schema',
         'open-schema',
         'list-schemas',
+        'verify-schema',
 
         'config',
     ]
@@ -44,6 +45,10 @@ class ManageOperation(Operation):
 
         listSchemas = self.action_parsers.add_parser('list-schemas')
         listSchemas.set_defaults(func=schema_manage.listSchemas)
+
+        verifySchema = self.action_parsers.add_parser('verify-schema')
+        verifySchema.add_argument('schema_name')
+        verifySchema.set_defaults(func=schema_manage.verifySchema)
 
         # --- app config ---
         openConfig = self.action_parsers.add_parser('config')

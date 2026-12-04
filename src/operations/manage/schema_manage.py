@@ -104,3 +104,16 @@ def listSchemas(args):
     
     for f in schemas:
         print(f' - {LGC}{f}{DC}')
+
+
+def verifySchema(args):
+    schemasPath = getAppDir() / 'schemas'
+    
+    path = schemasPath / f'{args.schema_name}.yaml'
+    
+    if not path.exists():
+        print(f'{RC}Schema "{path}" does not exists{DC}')
+        exit(1)
+    
+    Schema(path)
+    print(f'{GC}verified successfully!{DC}')
