@@ -10,7 +10,11 @@ from .body import *
 
 class UnpackerModule(Module):
     name = 'unpacker'
-    description = 'This module opens local pack and restores it\'s content'
+    description = 'This module opens local pack and restores it\'s content\n' \
+                  '\n' \
+                  'Invoke args:\n' \
+                  '- `path` [str?] -> pack path override; when set, restoreFolder must be set manually\n' \
+                  '- `raw_open` [bool?] -> open pack without unpacking it'
 
     archiverType = [
         'internal'
@@ -27,12 +31,15 @@ class UnpackerModule(Module):
     restoreToRestored = False
 
     def entry(self):
-        self.packPath = getTmpDir() / ctx.schema.name / 'pack'
-        
-        self.restoredFolder = getTmpDir() / ctx.schema.name / 'restored'
-        if self.restoredFolder.exists():
-            shutil.rmtree(self.restoredFolder)
-        os.makedirs(self.restoredFolder, exist_ok=True)
+        if self.invokeArgs.get('path'):
+            self.packPath =  self.invokeArgs.get('path')
+        else:
+            self.packPath = getTmpDir() / ctx.schema.name / 'pack'
+            
+            self.restoredFolder = getTmpDir() / ctx.schema.name / 'restored'
+            if self.restoredFolder.exists():
+                shutil.rmtree(self.restoredFolder)
+            os.makedirs(self.restoredFolder, exist_ok=True)
 
         self.packConfig = PackConfig()
         self.packConfig.schema = ctx.schema

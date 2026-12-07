@@ -57,7 +57,7 @@ class ArchiveStream(io.BytesIO):
 class ArchiveBackend(ABC):
     stream:ArchiveStream # stream object where the backend writes archive
     backend_args:bytes   # helper args to manage archive; MAX 16 bytes
-    BACKEND_ID:bytes     # important to detect what backed to use to open archive; MAX 32 bytes
+    BACKEND_ID:bytes     # important to detect which backed to use to open archive; MAX 32 bytes
 
     def __init__(self, stream:VFile):
         self.stream = ArchiveStream(stream)

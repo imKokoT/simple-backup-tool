@@ -7,6 +7,7 @@ from .tools import openWithinEditor
 from core.module import Operation
 from . import schema_manage
 from . import launcher
+from . import pack_manage
 
 logger = logging.getLogger(__name__)
 
@@ -22,6 +23,8 @@ class ManageOperation(Operation):
         'open-schema',
         'list-schemas',
         'verify-schema',
+
+        'dump-pack',
 
         'config',
     ]
@@ -49,6 +52,11 @@ class ManageOperation(Operation):
         verifySchema = self.action_parsers.add_parser('verify-schema')
         verifySchema.add_argument('schema_name')
         verifySchema.set_defaults(func=schema_manage.verifySchema)
+
+        # --- pack manage ---
+        dumpPack = self.action_parsers.add_parser('dump-pack')
+        dumpPack.add_argument('path_or_schema_name')
+        dumpPack.set_defaults(func=pack_manage.dump)
 
         # --- app config ---
         openConfig = self.action_parsers.add_parser('config')

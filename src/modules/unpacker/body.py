@@ -8,12 +8,11 @@ from core.cli import getConfirm, getSecret
 from core.context import ctx
 from core.module import module_register
 from core.pack import Pack
+from core.paths import canCreate, isValid
 from core.vfs import VFile
 from properties import *
 
 from typing import TYPE_CHECKING
-
-from core.paths import canCreate, isValid
 if TYPE_CHECKING:
     from . import UnpackerModule
     from modules.cryptography import CryptographyModule
@@ -58,6 +57,13 @@ def entry():
         module.archiverModules[module.archiverType.index(bid)]
     )
     archiver.invoke(stream=s, mode='setup-decompress')
+
+    if not module.invokeArgs.get('raw_open'):
+        unpack()
+
+
+def unpack():
+    module:UnpackerModule = ctx.currentModule
 
     # ask for replace
     if getConfirm('n', f'Are you sure to rewrite next folders and files:\n'
