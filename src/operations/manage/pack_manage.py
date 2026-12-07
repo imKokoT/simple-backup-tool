@@ -32,4 +32,12 @@ def dump(args):
     # open pack for reading
     unpacker.invoke(raw_open=True, path=packPath)
 
-    print(unpacker.packConfig.get())
+    packConfig = unpacker.packConfig.get()
+    packHeader = unpacker.pack._header
+
+    print(f'PACK VERSION: {packHeader.version}\n'
+          f'\n'
+          f'PACK CONFIG:'
+          f'{packConfig}')
+
+    unpacker.pack.close()

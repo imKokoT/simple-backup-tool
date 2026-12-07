@@ -23,6 +23,47 @@ CONFIG_VERSION = 1
 HEADER_FORMAT = '<4sB32s16s64s'
 HEADER_LENGTH = struct.calcsize(HEADER_FORMAT)
 
+BACKEND_ID_LEN = 32
+BACKEND_ARGS_LEN = 16
+RESERVED_LEN = 64
+
+
+@dataclass
+class PackHeader:
+    '''Pack archive header (MAGIC + VERSION + backend id + backend args + reserved)'''
+    magic:bytes = MAGIC
+    version:int = VERSION
+    backendId:bytes = b''
+    backendArgs:bytes = b''
+    reserved:bytes = b''
+
+    def __post_init__(self):
+        if len(self.backendId) > BACKEND_ID_LEN:
+            raise ValueError(f'backend id exceeds {BACKEND_ID_LEN} bytes')
+        if len(self.backendArgs) > BACKEND_ARGS_LEN:
+            raise ValueError(f'backend args exceed {BACKEND_ARGS_LEN} bytes')
+        if len(self.reserved) > RESERVED_LEN:
+            raise ValueError(f'reserved space exceeds {RESERVED_LEN} bytes')
+
+    def pack(self) -> bytes:
+        '''serializes header to bytes'''
+        return struct.pack(HEADER_FORMAT, self.magic, self.version,
+                           self.backendId.ljust(BACKEND_ID_LEN, b'\x00'),
+                           self.backendArgs.ljust(BACKEND_ARGS_LEN, b'\x00'),
+                           self.reserved.ljust(RESERVED_LEN, b'\x00'))
+
+    @classmethod
+    def unpack(cls, data:bytes) -> 'PackHeader':
+        '''deserializes header from bytes'''
+        if len(data) < HEADER_LENGTH:
+            raise ValueError(f'invalid pack header: expected {HEADER_LENGTH} bytes, got {len(data)}')
+
+        magic, version, backendId, backendArgs, reserved = struct.unpack(HEADER_FORMAT, data[:HEADER_LENGTH])
+        return cls(magic, version,
+                   backendId.rstrip(b'\x00'),
+                   backendArgs.rstrip(b'\x00'),
+                   reserved.rstrip(b'\x00'))
+
 
 class ArchiveStream(io.BytesIO):
     def __init__(self, stream:VFile):
@@ -141,7 +182,7 @@ class Pack:
     _configured = False
     _packed = False
     _backend:ArchiveBackend
-    _header:bytes
+    _header:PackHeader | None = None
 
     def __init__(self, mode:Literal['r', 'w'], packStream:VFile):
         self.mode = mode
@@ -151,7 +192,7 @@ class Pack:
         if mode == 'w':
             ...
         elif mode == 'r':
-            self._header = self._stream.read(struct.calcsize(HEADER_FORMAT))
+            self._header = PackHeader.unpack(self._stream.read(HEADER_LENGTH))
         else:
             raise ValueError(f'unknown backend mode {mode}')
 
@@ -162,15 +203,14 @@ class Pack:
         self._backend = backend
         if self.mode == 'w':
             backend.set_backend_args()
-            self._header = struct.pack(
-                HEADER_FORMAT,
-                MAGIC,
-                VERSION,
-                backend.BACKEND_ID,
-                backend.backend_args,
-                kwargs.get('reserved', bytes(64)) # reserved space
+            self._header = PackHeader(
+                magic=MAGIC,
+                version=VERSION,
+                backendId=backend.BACKEND_ID,
+                backendArgs=backend.backend_args,
+                reserved=kwargs.get('reserved', bytes(RESERVED_LEN)) # reserved space
             )
-            self._stream.write(self._header)
+            self._stream.write(self._header.pack())
         elif self.mode == 'r':
             backend.read_backend_args(self._header)
             self._packed = True
@@ -192,7 +232,7 @@ class Pack:
         '''returns backend id from pack's header'''
         if not self._header:
             raise AttributeError('pack must be opened within backend')
-        return struct.unpack(HEADER_FORMAT, self._header)[2].decode('utf-8').replace('\x00', '')
+        return self._header.backendId.decode('utf-8')
 
     # --- READ MODE -----------------------------------------------------
     
