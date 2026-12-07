@@ -2,6 +2,7 @@ import logging
 import os
 from pathlib import Path
 
+from core.cli import printDict
 from core.schema import Schema
 from core.paths import getTmpDir
 from core.module import module_register
@@ -35,9 +36,8 @@ def dump(args):
     packConfig = unpacker.packConfig.get()
     packHeader = unpacker.pack._header
 
-    print(f'PACK VERSION: {packHeader.version}\n'
-          f'\n'
-          f'PACK CONFIG:'
-          f'{packConfig}')
+    print(f'PACK VERSION: {GC}{packHeader.version}{DC}\n'
+          f'{BC}PACK CONFIG:{DC}')
+    printDict(packConfig, indent=1)
 
     unpacker.pack.close()

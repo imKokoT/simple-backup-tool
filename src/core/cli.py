@@ -89,3 +89,27 @@ def humanSize(sizeBytes:int) -> str:
 
 def getSecret(msg:str) -> str:
     return getpass(msg)
+
+
+def printDict(data:dict, indent:int=0):
+    '''Pretty-print dict data with colors and indentation'''
+    pad = '  ' * indent
+    for key, value in data.items():
+        if isinstance(value, dict):
+            print(f'{pad}{CC}{key}{DC}:')
+            printDict(value, indent + 1)
+
+        elif isinstance(value, (list, tuple)):
+            print(f'{pad}{CC}{key}{DC}:')
+            
+            for item in value:
+                print(f'{pad}  {YC}-{DC} {item}')
+        
+        elif isinstance(value, str) and '\n' in value:
+            lines = value.splitlines()
+            print(f'{pad}{CC}{key}{DC}: {lines[0]}')
+        
+            for line in lines[1:]:
+                print(f'{pad}  {line}')
+        else:
+            print(f'{pad}{CC}{key}{DC}: {YC}{value}{DC}')
