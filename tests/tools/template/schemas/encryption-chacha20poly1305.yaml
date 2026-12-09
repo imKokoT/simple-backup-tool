@@ -1,0 +1,11 @@
+
+encryption: chacha20poly1305
+password: <+:sc:ZbBk&H`S9a@QFd|a's
+
+targets:
+  - ./tests/tools/template/target-folder
+  - ./tests/tools/template/target-file.txt
+
+## REQUIRED BUT UNUSED IN TESTS
+credentials: your-secret
+destination: /path/in/the/cloud
