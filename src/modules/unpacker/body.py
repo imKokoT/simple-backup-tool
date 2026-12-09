@@ -12,7 +12,7 @@ from core.paths import canCreate, isValid
 from core.vfs import VFile
 from properties import *
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 if TYPE_CHECKING:
     from . import UnpackerModule
     from modules.cryptography import CryptographyModule
@@ -85,6 +85,10 @@ def unpack_files():
 
     for tf in module.packConfig.targetFiles:
         path = selectRestorePath(Path(tf), 'file')
+        if not path:
+            logger.info(f'skip file {tf}')
+            break
+
         module.pack.restore_file(module.packConfig, tf, path)
         logger.info(f'restored file "{tf}" to {path}')
 
@@ -94,16 +98,22 @@ def unpack_folders():
 
     for tf in module.packConfig.targetFolders:
         logger.info(f'restoring folder "{tf}"')
+        
         path = selectRestorePath(Path(tf), 'folder')
+        if not path:
+            logger.info(f'skip folder {tf}')
+            break
+        
         module.pack.restore_folder(module.packConfig, tf, path)
 
 
-def selectRestorePath(path:Path, tType) -> Path:
+def selectRestorePath(path:Path, tType:Literal['file', 'folder']) -> Path | None:
     module:UnpackerModule = ctx.currentModule
 
     # if selected restore to restored folder
     if module.restoreToRestored:
-        i = module.packConfig.targetFiles.index(str(path.resolve())) if tType == 'file' \
+        i = module.packConfig.targetFiles.index(str(path.resolve())) \
+            if tType == 'file' \
             else module.packConfig.targetFolders.index(str(path.resolve()))
         path = module.restoredFolder / f'{path.name} ({hex(i)[2:]})'
         return path
@@ -111,15 +121,13 @@ def selectRestorePath(path:Path, tType) -> Path:
     # interactive select
     if not path.parent.exists():
         if config.get('restore.restore_to_restored_if_path_invalid'):
-            i = module.packConfig.targetFiles.index(str(path.resolve())) if tType == 'file' \
+            i = module.packConfig.targetFiles.index(str(path.resolve())) \
+                if tType == 'file' \
                 else module.packConfig.targetFolders.index(str(path.resolve()))
             path = module.restoredFolder / f'{path.name} ({hex(i)[2:]})'
         else:
-            # ask user where to restore file
+            # ask user where to restore data
             path = askAnotherPath(path)
-            if not path:
-                logger.info(f'skip folder {path}')
-                path
     else:
         fName = f"{path.stem}-restored{path.suffix}" if tType == 'file' else f"{path.stem}-restored"
         path = path if config.get('restore.allow_local_replace') else path.with_name(fName)
@@ -127,7 +135,7 @@ def selectRestorePath(path:Path, tType) -> Path:
     return path
 
 
-def askAnotherPath(path:Path) -> Path:
+def askAnotherPath(path:Path) -> Path | None:
     module:UnpackerModule = ctx.currentModule
     newPath = path
 
