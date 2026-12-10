@@ -1,7 +1,7 @@
 import subprocess
 import sys
 from pathlib import Path
-from tests.integration.tools import run_sbt
+from tests.integration.tools import overrideHome, run_sbt
 
 from core.paths import getAppDir
 
@@ -16,10 +16,7 @@ def launcher_path() -> Path:
 
 
 def test_launcher_install_and_uninstall(tmp_path, monkeypatch):
-    if sys.platform == 'win32':
-        monkeypatch.setenv("APPDATA", str(tmp_path))
-    elif sys.platform == 'linux':
-        monkeypatch.setenv("HOME", str(tmp_path))
+    overrideHome(tmp_path, monkeypatch)
 
     path = launcher_path()
 

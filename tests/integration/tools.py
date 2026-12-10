@@ -4,7 +4,7 @@ import subprocess
 import sys
 
 
-def run_sbt(*args: str) -> None:
+def run_sbt(*args: str) -> subprocess.CompletedProcess:
     sbtPath = None
     if sys.platform == 'linux':
         sbtPath = Path(sysconfig.get_path("scripts")) / 'sbt'
@@ -31,4 +31,12 @@ def run_sbt(*args: str) -> None:
             result.returncode,
             result.args,
         )
-    
+
+    return result
+
+
+def overrideHome(tmp_path, monkeypatch):
+    if sys.platform == 'win32':
+        monkeypatch.setenv("APPDATA", str(tmp_path))
+    elif sys.platform == 'linux':
+        monkeypatch.setenv("HOME", str(tmp_path))    
