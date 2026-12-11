@@ -4,7 +4,7 @@ import subprocess
 import sys
 
 
-def run_sbt(*args: str) -> subprocess.CompletedProcess:
+def run_sbt(*args: str, **kwargs) -> subprocess.CompletedProcess:
     sbtPath = None
     if sys.platform == 'linux':
         sbtPath = Path(sysconfig.get_path("scripts")) / 'sbt'
@@ -17,7 +17,8 @@ def run_sbt(*args: str) -> subprocess.CompletedProcess:
         [sbtPath, '-v', *args],
         check=False,
         capture_output=True,
-        text=True
+        text=True,
+        input='\n'.join(kwargs['input']) if kwargs.get('input') else None
     )
 
     if result.returncode != 0:

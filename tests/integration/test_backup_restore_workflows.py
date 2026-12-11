@@ -11,9 +11,9 @@ from src.core.paths import getAppDir
 TEMPLATE_DIR = Path("tests/tools/template")
 SCHEMA_DIR = Path("tests/tools/template/schemas")
 SCHEMAS = [
+    "standard.yaml",
     "encryption-aes.yaml",
     "encryption-chacha20poly1305.yaml",
-    "standard.yaml",
 ]
 yaml = YAML()
 
@@ -75,15 +75,22 @@ def test_dump_pack(module_env, schema_rel_path, monkeypatch):
     """test dump pack with command `sbt manage dump-pack [schema_name]`"""
     schema_path = SCHEMA_DIR / schema_rel_path
     schema_name = schema_path.stem
-    
+    schema_data = get_schema_info(schema_path)
+
     # Copy schema to app config directory
     app_dir = getAppDir()
     schema_dest_dir = app_dir / "schemas"
     schema_dest_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy(schema_path, schema_dest_dir / schema_path.name)
     
+    # Prepare restore command
+    cmd = ["manage", "dump-pack", schema_name]
+    if "password" in schema_data:
+        cmd.insert(0, schema_data["password"])
+        cmd.insert(0, '-p')
+    
     # Run command
-    result = run_sbt("manage", "dump-pack", schema_name)
+    result = run_sbt(*cmd)
     assert result.returncode == 0
     assert "pack version" in str(result.stdout).lower()
     
@@ -96,7 +103,7 @@ def test_dump_pack(module_env, schema_rel_path, monkeypatch):
 
 @pytest.mark.parametrize("schema_rel_path", SCHEMAS)
 def test_restore_workflow(module_env, schema_rel_path, monkeypatch):
-    """test restore workflow with command `sbt --locally restore [schema_name] -y -p [password]`"""
+    """test restore workflow with command `sbt --locally -p [password] restore [schema_name]`"""
     schema_path = SCHEMA_DIR / schema_rel_path
     schema_name = schema_path.stem
     schema_data = get_schema_info(schema_path)
@@ -108,12 +115,16 @@ def test_restore_workflow(module_env, schema_rel_path, monkeypatch):
     shutil.copy(schema_path, schema_dest_dir / schema_path.name)
     
     # Prepare restore command
-    cmd = ["--locally", "restore", schema_name, "-y"]
+    cmd = ["--locally", "restore", schema_name]
     if "password" in schema_data:
-        cmd.extend(["-p", schema_data["password"]])
+        cmd.insert(0, schema_data["password"])
+        cmd.insert(0, '-p')
     
     # Run command
-    result = run_sbt(*cmd)
+    result = run_sbt(*cmd, input=[
+        'n', # allow replace
+        'y'  # restore to restored
+    ])
     assert result.returncode == 0
     
     # Find where it was restored. 
@@ -126,7 +137,7 @@ def test_restore_workflow(module_env, schema_rel_path, monkeypatch):
     
     # Verify restored data
     for target in schema_data.get("targets", []):
-        target_path = Path(target)
+        target_path = Path(target + '(0)')
         
         if target_path.is_file():
             # Find file in restored directory
