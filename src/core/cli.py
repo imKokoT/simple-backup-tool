@@ -3,15 +3,21 @@ import shutil
 import sys
 from typing import Literal
 from core.app_config import config
+from core.context import ctx
 from properties import *
 
 
 def getConfirm(expected:Literal['y','n'], msg:str='', default:Literal['y','n']='n') -> bool:
     '''Returns true if get expected confirm'''
-    yn = input(f'{f'{msg}? ' if msg else 'Please confirm! '}'
-               f'[{'Y/n' if default == 'y' else 'y/N'}] ')
+    if getattr(ctx.args, 'y', None):
+        print(f'{f'{msg}? ' if msg else 'Please confirm! '}'
+              f'[{'Y/n' if default == 'y' else 'y/N'}] ')
+        yn = default
+    else:
+        yn = input(f'{f'{msg}? ' if msg else 'Please confirm! '}'
+                   f'[{'Y/n' if default == 'y' else 'y/N'}] ')
 
-    yn = yn.strip().lower()
+        yn = yn.strip().lower()
 
     if not yn:
         return expected == default
@@ -32,7 +38,12 @@ def getOption(options:list[str], msg:str='Please select an option', default:int=
             prompt += f' (default: {default})'
         prompt += ': '
 
-        choice = input(prompt).strip()
+        if getattr(ctx.args, 'y', None):
+            if not default:
+                raise ValueError('the option does not have default value')
+            return default
+        else:
+            choice = input(prompt).strip()
 
         if not choice and default is not None:
             return default
