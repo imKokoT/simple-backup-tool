@@ -39,6 +39,41 @@ def isinstance_generic(obj, typ):
     return isinstance(obj, origin)
 
 
+def format_type(typ: Any) -> str:
+    """Converts a type or a tuple of types into a human-readable string."""
+    if isinstance(typ, tuple):
+        types = [format_type(t) for t in typ]
+        return f"({' | '.join(types)})"
+    
+    origin = get_origin(typ)
+    args = get_args(typ)
+
+    if origin is None:
+        # It's a base type like str, int, etc.
+        if hasattr(typ, '__name__'):
+            return typ.__name__
+        return str(typ)
+
+    if origin is Union:
+        # Handle Union[int, str] or int | str
+        args = get_args(typ)
+        types = [format_type(t) for t in args]
+        return f"{' | '.join(types)}"
+
+    if origin in (list, set, tuple):
+        base = origin.__name__
+        if args:
+            return f"{base}[{format_type(args[0])}]"
+        return base
+
+    if origin is dict:
+        if args:
+            return f"dict[{format_type(args[0])}, {format_type(args[1])}]"
+        return "dict"
+
+    return f"{origin.__name__}" if hasattr(origin, '__name__') else str(origin)
+
+
 @dataclass(init=False)
 class ConfigKeyDescription:
     """
@@ -88,7 +123,8 @@ class ConfigKey:
 
     def validate(self, value: Any):
         if not isinstance_generic(value, self.type):
-            logger.error(f'ConfigKey "{self.name}" from "{self._registry.name}" excepts type {self.type}')
+            type_str = format_type(self.type)
+            logger.error(f'ConfigKey "{self.name}" from "{self._registry.name}" expects type {type_str}')
             quit(1)
         if self.validator and not self.validator(value):
             logger.error(f'ConfigKey "{self.name}" from "{self._registry.name}" is invalid')
