@@ -68,6 +68,8 @@ class Schema:
 
         # include
         includes = data.get("include", [])
+        schema_config_registry.get('include').validate(includes)
+        
         if isinstance(includes, str):
             includes = [includes]
 
@@ -118,7 +120,7 @@ def registerBaseSettings():
     """build-in schemas parameters"""
     schema_config_registry.register(
         name='include',
-        type=(list[str], str, type(None)),
+        type=(list[str], str),
         default=None,
         description='Include other schema params from config directory; requires schema\'s name'
     )
