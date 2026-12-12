@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 import secrets
 import string
 
@@ -107,13 +108,15 @@ def listSchemas(args):
 
 
 def verifySchema(args):
-    schemasPath = getAppDir() / 'schemas'
+    pathOrName = args.path_or_schema_name
+
+    if not os.path.exists(pathOrName):
+        schemaPath = getAppDir() / 'schemas' / f'{args.path_or_schema_name}.yaml'
+        if not schemaPath.exists():
+            print(f'{RC}Schema "{schemaPath}" does not exists{DC}') 
+            exit(1)
+    else:
+        schemaPath = Path(pathOrName)
     
-    path = schemasPath / f'{args.schema_name}.yaml'
-    
-    if not path.exists():
-        print(f'{RC}Schema "{path}" does not exists{DC}')
-        exit(1)
-    
-    Schema(path)
+    Schema(schemaPath)
     print(f'{GC}verified successfully!{DC}')

@@ -39,27 +39,27 @@ class ManageOperation(Operation):
         )
 
         # --- schema manage ---
-        createSchema = self.action_parsers.add_parser('create-schema')
+        createSchema = self.action_parsers.add_parser('create-schema', help='Create a schema from existing template')
         createSchema.set_defaults(func=schema_manage.create)
         
-        openSchema = self.action_parsers.add_parser('open-schema')
+        openSchema = self.action_parsers.add_parser('open-schema', help='Open an existing schema for editing')
         openSchema.add_argument('schema_name')
         openSchema.set_defaults(func=schema_manage.openSchema)
 
-        listSchemas = self.action_parsers.add_parser('list-schemas')
+        listSchemas = self.action_parsers.add_parser('list-schemas', help='Show available schemas')
         listSchemas.set_defaults(func=schema_manage.listSchemas)
 
-        verifySchema = self.action_parsers.add_parser('verify-schema')
-        verifySchema.add_argument('schema_name')
+        verifySchema = self.action_parsers.add_parser('verify-schema', help='Verify schema syntax/parameters/values')
+        verifySchema.add_argument('path_or_schema_name')
         verifySchema.set_defaults(func=schema_manage.verifySchema)
 
         # --- pack manage ---
-        dumpPack = self.action_parsers.add_parser('dump-pack')
+        dumpPack = self.action_parsers.add_parser('dump-pack', help='Dump pack\'s metadata')
         dumpPack.add_argument('path_or_schema_name')
         dumpPack.set_defaults(func=pack_manage.dump)
 
         # --- app config ---
-        openConfig = self.action_parsers.add_parser('config')
+        openConfig = self.action_parsers.add_parser('config', help='Open the app configuration for editing')
         openConfig.set_defaults(
             func=lambda args: openWithinEditor(getAppDir() / 'config.yaml')
         )

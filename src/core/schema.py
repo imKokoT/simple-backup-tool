@@ -50,9 +50,9 @@ class Schema:
 
         if not path.exists():
             if self._tryLoad:
-                logger.warning(f'schema path {path} does not exist; the empty one will be used')
+                logger.warning(f'schema {path} does not exist; the empty one will be used')
                 return
-            logger.error(f'schema path {path} does not exist')
+            logger.error(f'schema {path} does not exist')
             quit(1)
 
         try:
