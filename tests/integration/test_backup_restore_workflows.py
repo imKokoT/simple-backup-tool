@@ -127,8 +127,7 @@ def test_restore_workflow(module_env, schema_rel_path, monkeypatch):
     ])
     assert result.returncode == 0
     
-    # Find where it was restored. 
-    # According to docs, it might be in a 'restored' folder in the TMP directory.
+    # Find where it was restored
     restored_dirs = list(module_env.glob("**/restored"))
     assert len(restored_dirs) > 0, "No restored directory found"
     

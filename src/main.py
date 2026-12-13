@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 from properties import VERSION, DEBUG
 import core.logger as logger
-from core.manage import parseArgs
+from core.entry import parseArgs
 import sys
 
 

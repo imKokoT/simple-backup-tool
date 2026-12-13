@@ -1,5 +1,4 @@
 import logging
-import os
 from googleapiclient.discovery import build
 from httplib2 import ServerNotFoundError
 from googleapiclient.errors import HttpError

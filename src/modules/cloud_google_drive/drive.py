@@ -1,5 +1,4 @@
 import logging
-import re
 from googleapiclient.http import MediaIoBaseUpload, MediaIoBaseDownload
 
 from core.app_config import config

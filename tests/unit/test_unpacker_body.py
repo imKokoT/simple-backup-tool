@@ -69,15 +69,11 @@ def test_select_restore_path_invalid_path_to_restored(mock_ctx, mock_config, moc
     mock_ctx.currentModule = module
     mock_config.get.return_value = True
     
-    # Path that doesn't exist (parent doesn't exist)
     path = Path("/non/existent/parent/file.txt")
     
     with patch.object(Path, 'exists', return_value=False), \
          patch.object(Path, 'resolve', autospec=True, side_effect=mock_resolve):
-        # We need to make sure path.resolve() matches something in targetFiles or targetFolders for the index check
-        # If it's not there, it raises ValueError.
         
-        # Let's fix the test setup to include the invalid path in targetFiles
         module.packConfig.targetFiles = [str(path)]
         
         result = selectRestorePath(path, 'file')
@@ -92,7 +88,6 @@ def test_select_restore_path_valid_local_replace(mock_ctx, mock_config, mock_cli
     mock_ctx.currentModule = module
     mock_config.get.return_value = True # allow_local_replace = True
     
-    # Mocking Path methods to avoid real filesystem access
     path = Path(target_file)
     with patch.object(Path, 'exists', return_value=True), \
          patch.object(Path, 'resolve', autospec=True, side_effect=mock_resolve), \
@@ -109,7 +104,6 @@ def test_select_restore_path_valid_no_replace(mock_ctx, mock_config, mock_cli):
     mock_ctx.currentModule = module
     mock_config.get.return_value = False # allow_local_replace = False
     
-    # Mocking Path methods to avoid real filesystem access
     path = Path(target_file)
     with patch.object(Path, 'exists', return_value=True), \
          patch.object(Path, 'resolve', autospec=True, side_effect=mock_resolve):

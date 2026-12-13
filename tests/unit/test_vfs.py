@@ -1,8 +1,7 @@
 import pytest
 import os
 from pathlib import Path
-from io import BytesIO
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 from src.core.vfs import VirtualFS, VFile, size, exists
 

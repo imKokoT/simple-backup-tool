@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 import logging
-from typing import TypeVar, Union, get_origin, get_args, Any, Callable, Type
+from typing import TypeVar, Union, get_origin, get_args, Any, Callable
 
 logger = logging.getLogger(__name__)
 T = TypeVar('T')

@@ -2,7 +2,6 @@ import os
 from pathlib import Path
 import shutil
 
-from core.config_registry import D
 from core.module import Module
 from core.pack import Pack, PackConfig
 from core.paths import getTmpDir
