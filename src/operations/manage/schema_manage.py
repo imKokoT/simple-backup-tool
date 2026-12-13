@@ -114,7 +114,7 @@ def verifySchema(args):
         schemaPath = getAppDir() / 'schemas' / f'{args.path_or_schema_name}.yaml'
         if not schemaPath.exists():
             print(f'{RC}Schema "{schemaPath}" does not exists{DC}') 
-            exit(1)
+            raise SystemExit(1)
     else:
         schemaPath = Path(pathOrName)
     

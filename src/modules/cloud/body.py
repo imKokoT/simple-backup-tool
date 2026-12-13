@@ -47,10 +47,10 @@ def download():
 
     if not args.cloud:
         logger.error(f'"cloud" parameter must be provided')
-        exit(1)
+        raise SystemExit(1)
     if args.cloud not in module.cloudModules:
         logger.error(f'cloud "{args.cloud}" does not exists')
-        exit(1)
+        raise SystemExit(1)
 
     # select cloud module
     cloud = module_register.get(

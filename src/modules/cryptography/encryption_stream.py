@@ -36,13 +36,6 @@ class EncryptionStream(io.IOBase):
         return len(data)
 
     def close(self):
-        # someone did strange things in cryptography so Rust panics at exit
-        # it tries to import this class when Python shuts down
-        # maybe this panic is temporal and appears only because the tool
-        # exits after cryptography is finished, but any way lets this line
-        # here...
-        from cryptography.exceptions import AlreadyFinalized
-
         self._encryptor.finalize()
         self.stream.close()
 

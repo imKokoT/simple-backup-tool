@@ -30,7 +30,7 @@ def authenticate() -> Credentials:
         serviceCred = module.serviceCred = True
     else:
         logger.error(f'no json secret OAuth2 user (.cred) or service (.service) file named "{secretName}"; get it from Google Cloud Console project!')
-        exit(1)
+        raise SystemExit(1)
 
     credPath = secretFolderPath / f'{secretName}.{'service' if serviceCred else 'cred'}'
     logger.info(f'authenticating {' service' if serviceCred else ''} credentials...')

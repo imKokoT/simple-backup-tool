@@ -35,7 +35,7 @@ def compress():
     if compressFormat not in module.supportedFormats:
         logger.error(f'{module.name} does not support format {compressFormat}; '
                     f'supported formats: {', '.join(module.supportedFormats)}')
-        quit(1)
+        raise SystemExit(1)
 
     # open archive
     pack = packer.pack

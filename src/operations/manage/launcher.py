@@ -33,7 +33,7 @@ def install(args):
         execPath = Path(sysconfig.get_path("scripts")) / 'sbt'
     else:
         logger.error(f'unsupported platform')
-        exit(1)
+        raise SystemExit(1)
 
     # register script into HKEY_CURRENT_USER\Environment\Path
     if sys.platform == 'win32' and not DEBUG:
@@ -90,7 +90,7 @@ def uninstall(args):
             scriptPath = Path.home() / '.local' / 'bin' / 'sbt'
     else:
         logger.error(f'unsupported platform')
-        exit(1)
+        raise SystemExit(1)
 
     # try to remove script from HKEY_CURRENT_USER\Environment\Path
     if sys.platform == 'win32' and not DEBUG:

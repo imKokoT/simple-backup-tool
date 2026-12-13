@@ -30,7 +30,7 @@ def entry():
 
     # search targets
     for target in sorted(targets):
-        if not isPatter(target): 
+        if not isPattern(target): 
             continue
         
         targets.remove(target)
@@ -38,7 +38,7 @@ def entry():
 
     if not targets:
         logger.info('no targets to pack; aborting')
-        exit(0)
+        raise SystemExit(0)
 
     # scan targets
     for target in sorted(targets):
@@ -66,7 +66,7 @@ def entry():
 
             if not args.force:
                 logger.info('aborting...')
-                quit(0)
+                raise SystemExit(0)
             return
     
     dumpScanCache()

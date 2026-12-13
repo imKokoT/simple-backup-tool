@@ -43,7 +43,7 @@ def send():
 
         if module.serviceCred and not schema.get('root'):
             logger.error('schema.root is required if you use service credentials')
-            quit(1)
+            raise SystemExit(1)
 
         if module.serviceCred:
             deleteAllNonShared()
@@ -65,7 +65,7 @@ def send():
         if archiveSize > availableSpace:
             logger.error(f'archive too large: actual archive size={humanSize(archiveSize)},'
                          f' while available space={humanSize(availableSpace)}')
-            quit(1)
+            raise SystemExit(1)
 
         logger.info('sending pack to the cloud...')
         sendArchive(folderId)
@@ -79,10 +79,10 @@ def send():
 
     except (HttpError, RefreshError) as e:
         logger.error(f'failed to backup; error: {e}')
-        exit(1)
+        raise SystemExit(1)
     except ServerNotFoundError as e:
         logger.error(f'failed to backup; possibly network error: {e}')
-        exit(1)
+        raise SystemExit(1)
 
 
 def download():
@@ -104,7 +104,7 @@ def download():
 
         if module.serviceCred and not schema.get('root'):
             logger.error('schema.root is required if you use service credentials')
-            quit(1)
+            raise SystemExit(1)
         
         folderId = getDestination(schema.get('destination'), schema.get('root'))
 
@@ -115,7 +115,7 @@ def download():
 
     except (HttpError, RefreshError) as e:
         logger.error(f'failed to restore; error: {e}')
-        exit(1)
+        raise SystemExit(1)
     except ServerNotFoundError as e:
         logger.error(f'failed to restore; possibly network error: {e}')
-        exit(1)
+        raise SystemExit(1)

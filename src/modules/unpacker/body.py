@@ -31,7 +31,7 @@ def entry():
     logger.info('unpacking loaded pack...')
     if not vfs.exists(module.packPath):
         logger.error(f'pack path {module.packPath} not exists')
-        exit(1)
+        raise SystemExit(1)
     module.packStream = s = VFile(module.packPath, 'r')
 
     # try decrypt pack
@@ -50,7 +50,7 @@ def entry():
         module.pack = Pack('r', s)
     except c.WrongPasswordError as e:
         logger.error(f'Decryption failed, possibly wrong password: {e}')
-        exit(1)
+        raise SystemExit(1)
     bid = module.pack.getBackendId()
 
     archiver = module_register.get(
@@ -72,7 +72,7 @@ def unpack():
         if getConfirm('y', f'Do you want to restore data into {module.restoredFolder}'):
             module.restoreToRestored = True 
         else:
-            exit(0)
+            raise SystemExit(0)
 
     unpack_files()
     unpack_folders()

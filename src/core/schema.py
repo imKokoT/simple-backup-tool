@@ -27,7 +27,7 @@ class Schema:
         if key not in self._values:
             if schema_config_registry.get(key).required:
                 logger.error(f'loaded schema requires "{key}" parameter!')
-                quit(1)
+                raise SystemExit(1)
             self._values[key] = schema_config_registry.get(key).default
         return self._values[key]
 
@@ -45,7 +45,7 @@ class Schema:
         path = path.resolve()
         if path in visited:
             logger.error(f'include cycle detected: {path}')
-            quit(1)
+            raise SystemExit(1)
         visited.add(path)
 
         if not path.exists():
@@ -53,18 +53,18 @@ class Schema:
                 logger.warning(f'schema {path} does not exist; the empty one will be used')
                 return
             logger.error(f'schema {path} does not exist')
-            quit(1)
+            raise SystemExit(1)
 
         try:
             with path.open("r", encoding="utf-8") as f:
                 data = yaml.load(f)
         except YAMLError as e:
             logger.error(f"invalid schema: {path}\nError: {e}")
-            quit(1)
+            raise SystemExit(1)
 
         if not isinstance(data, dict):
             logger.error(f"schema\'s root must be a mapping: {path}")
-            quit(1)
+            raise SystemExit(1)
 
         # include
         includes = data.get("include", [])

@@ -8,7 +8,7 @@ from properties import *
 logger = logging.getLogger(__name__)
 
 
-def isPatter(path:str) -> bool:
+def isPattern(path:str) -> bool:
     return any(char in path for char in '!*?[]')
 
 
@@ -17,7 +17,7 @@ def searchTargets(pattern:str) -> list[str]:
     out = []
     rootParts = []
     for p in Path(pattern).parts:
-        if isPatter(p): 
+        if isPattern(p): 
             break
         
         rootParts.append(p)

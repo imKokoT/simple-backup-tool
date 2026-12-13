@@ -54,7 +54,7 @@ def loadScancache():
     cachePath = getTmpDir() / schema.name / 'scancache'
     if not vfs.exists(cachePath):
         logger.error(f'scancache file does not exists; aborting')
-        exit(1)
+        raise SystemExit(1)
 
     with VFile(cachePath, 'r') as vf:
         if DEBUG:
@@ -72,4 +72,4 @@ def loadScancache():
         module.packConfig.foldersFiles = data['foldersFiles']
     except KeyError as e:
         logger.error(f'invalid scancache: {e}')
-        quit(1)
+        raise SystemExit(1)

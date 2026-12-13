@@ -60,7 +60,7 @@ class BackupOperation(Operation):
                 logger.warning(f'it looks like other workflow({lockData["workflow"]}) was not completed for some reason')
                 if getConfirm('y', 'Do you what to abort [Y] or continue current workflow [N]'):
                     logger.info('aborting...')
-                    quit(0)
+                    raise SystemExit(0)
                 else:
                     os.remove(lockPath)
             # if locked current workflow

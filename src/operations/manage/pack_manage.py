@@ -23,7 +23,7 @@ def dump(args):
         packPath = getTmpDir() / pathOrName / 'pack'
         if not packPath.exists():
             print(f'{RC}Pack "{packPath}" does not exists{DC}') 
-            exit(1)
+            raise SystemExit(1)
     else:
         packPath = Path(pathOrName)
 

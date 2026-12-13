@@ -125,10 +125,10 @@ class ConfigKey:
         if not isinstance_generic(value, self.type):
             type_str = format_type(self.type)
             logger.error(f'ConfigKey "{self.name}" from "{self._registry.name}" expects type {type_str}')
-            quit(1)
+            raise SystemExit(1)
         if self.validator and not self.validator(value):
             logger.error(f'ConfigKey "{self.name}" from "{self._registry.name}" is invalid')
-            quit(1)
+            raise SystemExit(1)
 
 
 class ConfigRegistry:
