@@ -4,7 +4,7 @@ import colorama
 from ruamel.yaml import YAML
 
 
-VERSION = '1.0b2-dev'
+VERSION = '1.0b2'
 DEBUG = os.getenv('DEBUG') == '1'  # dev-only
 
 COPYRIGHT = 'imKokoT'
