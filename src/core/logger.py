@@ -43,7 +43,20 @@ def init():
     root.addHandler(file)
 
 
-def cleanOldest():
+def clean():
+    # remove current if empty
+    root = logging.getLogger()
+    for handler in root.handlers[:]:
+        if isinstance(handler, logging.FileHandler):
+            fname = handler.baseFilename
+            handler.close()
+            root.removeHandler(handler)
+
+            if os.path.getsize(fname) == 0:
+                os.remove(fname)
+                return
+
+    # clean oldest
     logs = [f'./logs/{l}' for l in os.listdir('./logs') if l.startswith('session')]
     logs.sort(key=lambda x: os.path.getctime(x))
     while len(logs) > config.get('max_logs'):

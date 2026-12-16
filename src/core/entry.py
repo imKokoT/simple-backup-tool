@@ -3,7 +3,7 @@ import operations
 from core import app_config, schema
 from core.module import module_register
 from core.context import ctx
-from core.logger import cleanOldest
+from core.logger import clean
 from properties import *
 import argparse
 import logging
@@ -15,6 +15,7 @@ logger = logging.getLogger(__name__)
 def parseArgs(args):
     if len(sys.argv) == 1:
         print(f'SBT v{VERSION} | Copyright {C_YEARS} {COPYRIGHT} ({LINK})')
+        clean() # logging cleanup
         return
     
     ctx.parser = parser = argparse.ArgumentParser()
@@ -44,13 +45,16 @@ def parseArgs(args):
     ]
 
     app_config.config.load()
-    
-    cleanOldest() # clean oldest session log
 
     if app_config.config.get('experimental'):
         logger.warning('Experimental mode is enabled')
     
-    args = ctx.args = parser.parse_args()
+    # parse command
+    try:
+        args = ctx.args = parser.parse_args()
+    except SystemExit as e:
+        clean() # logging cleanup
+        raise
 
     # verbose output logs
     if args.verbose:
@@ -67,3 +71,5 @@ def parseArgs(args):
         logger.critical(f'the tool a bit cooked! raise SystemExit exception: {e}', 
                         exc_info=(DEBUG or args.verbose))
         raise SystemExit(1)
+    finally:
+        clean() # logging cleanup

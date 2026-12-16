@@ -1,5 +1,5 @@
 
-## 1.0b1 (7a99bbbb8a5bf8e4a3a1b7e59c4d7d1c04c90508)
+## 1.0b1 [[commit](https://github.com/imKokoT/simple-backup-tool/commit/7a99bbbb8a5bf8e4a3a1b7e59c4d7d1c04c90508)]
 
 **important changes**:
 - **MIT is good but Apache is better (*License change*)**
@@ -23,7 +23,7 @@
 This was hard, I was lazy, but I did it! Of course there is still a lot to do, such as few features of *alpha* was not completed yet. Release is so close, but too far...
 
 
-## 1.0b2
+## 1.0b2 [[commit](https://github.com/imKokoT/simple-backup-tool/commit/f83050914c446b3c5f0807a07bce2afd43609ae1)]
 
 **important changes**:
 - **changed app folder paths**; see [App folders](./docs/App%20folders.md)
@@ -53,3 +53,9 @@ This was hard, I was lazy, but I did it! Of course there is still a lot to do, s
 - fix wrong path handling in askAnotherPath while restore
 - fix crash while parsing malformed `include` schemas's param
 - fix documentation grammar/confusing parts etc
+
+
+## 1.0b3
+
+**features**
+- added autoremove session empty logs 
